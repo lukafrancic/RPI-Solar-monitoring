@@ -23,17 +23,40 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
-     inkscape:zoom="5.8511224"
-     inkscape:cx="-147.23671"
-     inkscape:cy="577.06877"
+     inkscape:zoom="4.1373683"
+     inkscape:cx="-122.17911"
+     inkscape:cy="286.2931"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
-     inkscape:window-x="-30080"
-     inkscape:window-y="-32000"
-     inkscape:window-maximized="0"
-     inkscape:current-layer="layer1" />
+     inkscape:window-x="1912"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     showgrid="true">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="0.99999998"
+       spacingy="1"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       dotted="false"
+       gridanglex="30"
+       gridanglez="30"
+       visible="true" />
+  </sodipodi:namedview>
   <defs
      id="defs1">
+    <inkscape:path-effect
+       effect="spiro"
+       id="path-effect2"
+       is_visible="true"
+       lpeversion="1" />
     <inkscape:path-effect
        effect="spiro"
        id="path-effect4"
@@ -554,7 +577,10 @@
     <g
        id="g40"
        transform="translate(-104.90865,67.02249)"
-       inkscape:label="grid">
+       inkscape:label="grid"
+       inkscape:export-filename="grid.png"
+       inkscape:export-xdpi="96"
+       inkscape:export-ydpi="96">
       <rect
          style="opacity:0.957179;fill:none;fill-opacity:1;stroke:none;stroke-width:0.3;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
          id="rect38"
@@ -569,26 +595,22 @@
          style="stroke-width:2;stroke-dasharray:none">
         <path
            style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
-           d="m -43.410475,105.81303 7.415956,-16.278925 0.180877,-17.906823 h 10.490865 l 0.542631,16.82156 5.607186,17.725938"
-           id="path40" />
+           d="m -40.000001,105 5,-15.000003 V 69.999998 h 10 l 0,19.999999 L -20,105"
+           id="path40"
+           sodipodi:nodetypes="cccccc" />
         <path
-           style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
-           d="m -36.175396,71.898597 -9.669672,8.591658 9.940988,0.09044 -9.940988,8.320339 9.855938,0.09955"
+           style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-dasharray:none;stroke-opacity:1"
+           d="m -35.000001,69.999998 -8,10 8,0 -10,8.999999 10,1e-6"
            id="path41"
            sodipodi:nodetypes="ccccc" />
         <path
            style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
-           d="m -25.413215,72.169913 8.713121,8.144018 -8.333796,0.268833 8.333796,8.318267 -8.080052,-0.452189 -11.123934,-7.868147 z"
-           id="path42"
-           sodipodi:nodetypes="ccccccc" />
-        <path
-           style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
-           d="m -25.03389,80.582764 -10.87019,-0.0021"
+           d="m -25.000001,79.999998 -10,0"
            id="path43"
            sodipodi:nodetypes="cc" />
         <path
-           style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
-           d="m -35.994519,89.534105 9.857796,-0.180878 -11.214372,7.868147 15.374542,0.09043 -21.433922,8.501221"
+           style="opacity:0.957179;fill:none;fill-opacity:1;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
+           d="m -35.000001,88.999997 h 10 l -12,8 h 14 l -17,8.000003"
            id="path44"
            sodipodi:nodetypes="ccccc" />
       </g>
@@ -753,5 +775,10 @@
          transform="translate(-0.26969,0.06394967)"
          sodipodi:nodetypes="cc" />
     </g>
+    <path
+       style="opacity:0.957179;fill:none;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       d="m -25,88.999996 h 10 l -10,-8.999998 8.008532,0 -8.008533,-10"
+       id="path2"
+       sodipodi:nodetypes="ccccc" />
   </g>
 </svg>

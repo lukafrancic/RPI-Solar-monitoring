@@ -100,7 +100,7 @@ class DecisionMaker:
             config: dictionary from load_json function
             acq_time: time step that will be used within the loop
         """
-        self.config = config
+        self.config: SysConfig = config
         self._pow_high = self.config.limit_1
         self._pow_low = self.config.limit_1 - self.config.limit_diff
         self._pow_list = (
@@ -115,18 +115,19 @@ class DecisionMaker:
         self.acq_time = config.cycle_time
         self.current_power = 0
         self.last_update = 0
-        self._current_data = TransferData()
+        self._current_data: TransferData = TransferData()
 
         self.data_logger = logging.getLogger("data_logger")
-        self.tb = TimeBlock()
+        self.tb: TimeBlock = TimeBlock()
+        self._block_num: int = 0
 
         # trackers
-        self.current_state = State.STANDBY
+        self.current_state: State = State.STANDBY
         self._timer = 0
 
-        self._lock = asyncio.Lock()
-        self._is_updated = False
-        self._event = asyncio.Event()
+        self._lock: asyncio.Lock = asyncio.Lock()
+        self._is_updated: bool = False
+        self._event: asyncio.Event = asyncio.Event()
 
         self._initialize_pins()
 
@@ -292,6 +293,7 @@ class DecisionMaker:
             if self.tb.update_needed():
                 block_id = self.tb.get_time_block()
                 self._pow_high = self._pow_list[block_id-1]
+                self._block_num = block_id
                 self._pow_low = self._pow_high - self.config.limit_diff
 
             async with self._lock:
@@ -304,6 +306,8 @@ class DecisionMaker:
 
                 if self.broadcaster:
                     self._current_data.status = self.current_state.name
+                    self._current_data.time_block = f"" \
+                        f"Blok {self._block_num}: {self._pow_high} W"
                     await self.broadcaster(self._current_data)
 
                 self.data_logger.info(f"State: {self.current_state}")

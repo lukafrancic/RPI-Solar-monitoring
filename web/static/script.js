@@ -253,7 +253,7 @@ ws.onmessage = function(event) {
     container.querySelector("#panel-label").textContent = data.PV;
     container.querySelector("#grid-label").textContent = data.grid;
     container.querySelector("#junction-label").textContent = data.status;
-
+    container.querySelector("#block-label").textContent = data.time_block;
     // console.log(`${event.data}`);
     // console.log(`${data}`);
 };

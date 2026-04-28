@@ -5,7 +5,6 @@ __pycache__/
 .ipynb_checkpoints
 
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
 __pypackages__/
 
 
@@ -27,3 +26,4 @@ logs/
 main_old.py
 main_async.py
 mqtt_test.py
+dev.ipynb

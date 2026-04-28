@@ -60,6 +60,7 @@ class TransferData(BaseModel):
     PV: int = 0
     load: int = 0
     status: str = "NA"
+    time_block: str = "NA"
 
 
 
