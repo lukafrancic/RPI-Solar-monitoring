@@ -5,4 +5,5 @@ cd /home/pi/RPI-Solar-monitoring
 source .venv/bin/activate
 
 cd web
-exec uvicorn main:app --host 0.0.0.0 --port 8000
+# --no-access-log keeps the page requests out of the system journal
+exec uvicorn main:app --host 0.0.0.0 --port 8000 --no-access-log

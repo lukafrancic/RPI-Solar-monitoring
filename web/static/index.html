@@ -4,42 +4,135 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPI Solar</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 <div class="main">
-  <div class="toolbar">
-    <div class="toolbar-left menu-button" onclick="toggleMenu()">☰</div>
-    <div class="toolbar-center">SolarRPI</div>
-    <div class="toolbar-right menu-button" onclick="shutdownDevice()">
-        <img style="width: 35px" src="static/src/shutdown.png">
+
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <button id="menu-button" class="toolbar-button" aria-label="Menu"
+            aria-expanded="false" aria-controls="side-menu">☰</button>
+
+    <div class="toolbar-center">
+      SolarRPI
+      <span id="toolbar-live" class="live-dot" data-state="connecting"
+            title="Connecting"></span>
     </div>
-  </div>
 
-  <div id="side-menu" class="side-menu">
-    <button onclick="menuAction('dashboard')">Dashboard</button>
-    <button onclick="menuAction('config')">Config</button>
-    <button onclick="menuAction('logs')">Logs</button>
-  </div>
+    <div class="power">
+      <button id="power-button" class="toolbar-button" aria-label="Power"
+              aria-haspopup="menu" aria-expanded="false">
+        <img class="invertible" src="/static/src/shutdown.png" alt="">
+      </button>
+      <div id="power-menu" class="dropdown hidden" role="menu">
+        <button role="menuitem" data-action="reboot">Reboot</button>
+        <button role="menuitem" data-action="shutdown">Shut down</button>
+      </div>
+    </div>
+  </header>
 
-  <div id="screen-dashboard" class="screen">
-    <label id="block-label" class="icon label element" style="top: 20%; left: 20%">N.A.</label>
-    <img id="house" class="icon element" style="top: 60%; left: 20%" src="static/src/house.png">
-    <label id="house-label" class="icon label element" style="top: 80%; left: 30%">N.A.</label>    
-    <img id="panel" class="icon element" style="top: 20%; left: 50%" src="static/src/panel.png">
-    <label id="panel-label" class="icon label element" style="top: 40%; left: 62%">N.A.</label>    
-    <img id="junction" class="icon element" style="top: 60%; left: 50%" src="static/src/junction.png">    
-    <label id="junction-label" class="icon label element" style="top: 80%; left: 62%">N.A.</label>    
-    <img id="grid" class="icon element" style="top: 60%; left: 80%" src="static/src/grid.png">
-    <label id="grid-label" class="icon label element" style="top: 80%; left: 90%">N.A.</label>    
-  </div>
+  <nav id="side-menu" class="side-menu">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#history">History</a>
+    <a href="#logs">Logs</a>
+    <a href="#config">Config</a>
+  </nav>
 
-  <div id="screen-logs" class="screen hidden" >
-    maybe one day
-  </div>
 
-  <div id="screen-config" class="screen hidden" >
-    <div class ="config-setup", id="mode-config">
+  <!-- Dashboard -->
+  <section id="screen-dashboard" class="screen">
+    <div class="diagram">
+      <span id="block-label" class="element label" style="top: 20%; left: 20%">N.A.</span>
+      <img class="element icon invertible" style="top: 20%; left: 50%" src="/static/src/panel.png" alt="Solar panel">
+      <span id="panel-label" class="element label" style="top: 40%; left: 50%">N.A.</span>
+      <img class="element icon invertible" style="top: 60%; left: 20%" src="/static/src/house.png" alt="House">
+      <span id="house-label" class="element label" style="top: 80%; left: 20%">N.A.</span>
+      <img class="element icon invertible" style="top: 60%; left: 50%" src="/static/src/junction.png" alt="Controller">
+      <span id="junction-label" class="element label" style="top: 80%; left: 50%">N.A.</span>
+      <img class="element icon invertible" style="top: 60%; left: 80%" src="/static/src/grid.png" alt="Grid">
+      <span id="grid-label" class="element label" style="top: 80%; left: 80%">N.A.</span>
+    </div>
+
+    <div id="outputs-strip" class="status-strip">
+      <div class="status-item"><span class="status-name">State</span><span id="status-state">–</span></div>
+      <div id="outputs" class="outputs"></div>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-item status-live">
+        <span id="live-dot" class="live-dot" data-state="connecting"></span>
+        <span id="live-text">Connecting…</span>
+      </div>
+      <div class="status-item"><span class="status-name">Last data</span><span id="status-data">–</span></div>
+      <div class="status-item"><span class="status-name">Mode</span><span id="status-mode">–</span></div>
+      <div class="status-item"><span class="status-name">Device time</span><span id="status-time">–</span></div>
+      <div class="status-item"><span class="status-name">Running for</span><span id="status-uptime">–</span></div>
+    </div>
+  </section>
+
+
+  <!-- History -->
+  <section id="screen-history" class="screen hidden">
+    <div class="filter-row">
+      <div id="history-range" class="segmented" role="group" aria-label="Time range">
+        <button data-hours="1">1 h</button>
+        <button data-hours="6">6 h</button>
+        <button data-hours="24" class="selected">24 h</button>
+        <button data-hours="168">7 d</button>
+        <button data-hours="720">30 d</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Move in time">
+        <button id="history-prev" aria-label="Earlier">‹</button>
+        <button id="history-next" aria-label="Later" disabled>›</button>
+        <button id="history-now" disabled>Now</button>
+      </div>
+      <span id="history-period" class="muted"></span>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><span class="tile-label">Produced</span><span id="energy-pv" class="tile-value">–</span></div>
+      <div class="tile"><span class="tile-label">Consumed</span><span id="energy-load" class="tile-value">–</span></div>
+      <div class="tile"><span class="tile-label">Taken from grid</span><span id="energy-imported" class="tile-value">–</span></div>
+      <div class="tile"><span class="tile-label">Returned to grid</span><span id="energy-exported" class="tile-value">–</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="title">Power [W]</span>
+        <div id="history-legend" class="legend"></div>
+      </div>
+      <div id="history-chart" class="chart"></div>
+      <p class="muted small">Grid: positive when returning to the grid, negative when taking from it.</p>
+    </div>
+
+    <details class="card">
+      <summary>Show values as a table</summary>
+      <div id="history-table" class="table-scroll"></div>
+    </details>
+  </section>
+
+
+  <!-- Logs -->
+  <section id="screen-logs" class="screen hidden">
+    <div class="filter-row">
+      <select id="logs-level" aria-label="Level">
+        <option value="I">All messages</option>
+        <option value="W">Warnings and errors</option>
+        <option value="E">Errors only</option>
+      </select>
+      <input id="logs-search" type="search" placeholder="Search…" aria-label="Search">
+      <label class="inline"><input id="logs-auto" type="checkbox" checked> Auto refresh</label>
+      <button id="logs-refresh">Refresh</button>
+      <a class="button" href="/api/logs/download">Download</a>
+    </div>
+    <div id="logs-list" class="card logs"></div>
+  </section>
+
+
+  <!-- Config -->
+  <section id="screen-config" class="screen hidden">
+    <div class="config-setup" id="mode-config">
         <label class="title">RPI Setup</label>
         <div class="form-row hoverBox" id="config-select">
             <label for="RPI-select">Mode:</label>
@@ -59,115 +152,127 @@
     </div>
 
 
-    <div class="config-setup", id="sys-config">
+    <div class="config-setup" id="sys-config">
         <label class="title">System config</label>
-        <div class="form-row hoverBox", id="config-limit_1">
+        <div class="form-row hoverBox" id="config-limit_1">
             <label>Limit 1 [W]:</label>
-            <input class="form-row-input"  type="number" required min="0" max="100000"/>
+            <input class="form-row-input" type="number" required min="0" max="100000"/>
             <div class="tooltip">Enter the desired power usage limit in Watts in Block 1</div>
         </div>
-        <div class="form-row hoverBox", id="config-limit_2">
+        <div class="form-row hoverBox" id="config-limit_2">
             <label>Limit 2 [W]:</label>
-            <input class="form-row-input"  type="number" required min="0" max="100000"/>
+            <input class="form-row-input" type="number" required min="0" max="100000"/>
             <div class="tooltip">Enter the desired power usage limit in Watts in Block 2</div>
         </div>
-        <div class="form-row hoverBox", id="config-limit_3">
+        <div class="form-row hoverBox" id="config-limit_3">
             <label>Limit 3 [W]:</label>
-            <input class="form-row-input"  type="number" required min="0" max="100000"/>
+            <input class="form-row-input" type="number" required min="0" max="100000"/>
             <div class="tooltip">Enter the desired power usage limit in Watts in Block 3</div>
         </div>
-        <div class="form-row hoverBox", id="config-limit_4">
+        <div class="form-row hoverBox" id="config-limit_4">
             <label>Limit 4 [W]:</label>
-            <input class="form-row-input"  type="number" required min="0" max="100000"/>
+            <input class="form-row-input" type="number" required min="0" max="100000"/>
             <div class="tooltip">Enter the desired power usage limit in Watts in Block 4</div>
         </div>
-        <div class="form-row hoverBox", id="config-limit_5">
+        <div class="form-row hoverBox" id="config-limit_5">
             <label>Limit 5 [W]:</label>
-            <input class="form-row-input"  type="number" required min="0" max="100000"/>
+            <input class="form-row-input" type="number" required min="0" max="100000"/>
             <div class="tooltip">Enter the desired power usage limit in Watts in Block 5</div>
         </div>
-        <div class="form-row hoverBox", id="config-limit_diff">
+        <div class="form-row hoverBox" id="config-limit_diff">
             <label>Power low limit [W]:</label>
-            <input class="form-row-input"  type="number" required max="100000"/>
-            <div class="tooltip">Relay timeout counter starts when power &lt limit - limit_diff</div>
+            <input class="form-row-input" type="number" required max="100000"/>
+            <div class="tooltip">Relay timeout counter starts when power &lt; limit - limit_diff</div>
         </div>
-        <div class="form-row hoverBox", id="config-alarm_on_time">
+        <div class="form-row hoverBox" id="config-alarm_on_time">
             <label>Alarm on time [s]:</label>
-            <input class="form-row-input"  type="number" required max="10000"/>
+            <input class="form-row-input" type="number" required max="10000"/>
             <div class="tooltip">Enter the time limit the alarm stays on in seconds</div>
         </div>
-        <div class="form-row hoverBox", id="config-alarm_timeout">
+        <div class="form-row hoverBox" id="config-alarm_timeout">
             <label>Alarm timeout [s]:</label>
-            <input class="form-row-input"  type="number" required max="10000"/>
+            <input class="form-row-input" type="number" required max="10000"/>
             <div class="tooltip">Enter the time delay before the alarm starts again.</div>
         </div>
-        <div class="form-row hoverBox", id="config-alarm_delay">
+        <div class="form-row hoverBox" id="config-alarm_delay">
             <label>Alarm delay [s]:</label>
-            <input class="form-row-input"  type="number" required max="10000"/>
+            <input class="form-row-input" type="number" required max="10000"/>
             <div class="tooltip">Enter the delay, before the alarm starts.</div>
         </div>
-        <div class="form-row hoverBox", id="config-relay_timeout">
+        <div class="form-row hoverBox" id="config-relay_timeout">
             <label>Relay timeout [s]:</label>
-            <input class="form-row-input"  type="number" required max="10000"/>
+            <input class="form-row-input" type="number" required max="10000"/>
             <div class="tooltip">Relays stay active for the defined time.</div>
         </div>
-        <div class="form-row hoverBox", id="config-connection_timeout">
+        <div class="form-row hoverBox" id="config-connection_timeout">
             <label>Connection timeout [s]:</label>
-            <input class="form-row-input"  type="number" required max="10000"/>
+            <input class="form-row-input" type="number" required max="10000"/>
             <div class="tooltip">All flags get restarted after the defined time if no active connection.</div>
         </div>
-        <div class="form-row hoverBox", id="config-alarm_pin">
+        <div class="form-row hoverBox" id="config-alarm_pin">
             <label>Alarm pin:</label>
-            <input class="form-row-input"  type="text" required maxlength="20"/>
+            <input class="form-row-input" type="text" required maxlength="20"/>
             <div class="tooltip">Enter the GPIO for the alarm.<br>
                 Example J8:3</div>
         </div>
-        <div class="form-row hoverBox", id="config-relay_pins">
+        <div class="form-row hoverBox" id="config-alarm_duty">
+            <label>Alarm duty [%]:</label>
+            <input class="form-row-input" type="number" required min="1" max="100"/>
+            <div class="tooltip">Part of each cycle the alarm pin is on while the alarm is active.<br>
+                100: constantly on.<br>
+                25 with a pulse width of 2000 ms: 0.5 s on, 1.5 s off.</div>
+        </div>
+        <div class="form-row hoverBox" id="config-alarm_pulse_width">
+            <label>Alarm pulse width [ms]:</label>
+            <input class="form-row-input" type="number" required min="20" max="60000"/>
+            <div class="tooltip">Length of one whole alarm cycle (on and off together) in milliseconds. Not used when the duty is 100.</div>
+        </div>
+        <div class="form-row hoverBox" id="config-relay_pins">
             <label>Relay pin:</label>
-            <input class="form-row-input"  type="text" required maxlength="20"/>
-            <div class="tooltip">Enter the GPIO for the relays. 
+            <input class="form-row-input" type="text" required maxlength="20"/>
+            <div class="tooltip">Enter the GPIO for the relays.
                 Multiple GPIO's can be set as the following example<br>
                 J8:11; J8:13
             </div>
         </div>
-        <div class="form-row hoverBox", id="config-cycle_time">
+        <div class="form-row hoverBox" id="config-cycle_time">
             <label>Cycle time:</label>
             <input class="form-row-input" type="number" required max="1000"/>
             <div class="tooltip">Enter the decision maker cycle time in seconds.</div>
         </div>
-        <div class="form-row hoverBox", id="config-invert_logic">
+        <div class="form-row hoverBox" id="config-invert_logic">
             <label for="invert-logic-button">Invert pin logic</label>
             <label class="switch">
-                <input id="invert-logic-button" 
-                    type="checkbox" 
+                <input id="invert-logic-button"
+                    type="checkbox"
                     class="switch-input">
                 <span class="slider round"></span>
             </label>
             <div class="tooltip">When set to active, the pins invert the output logic.</div>
         </div>
     </div>
-    
+
 
     <div class="config-setup" id="modbus-config">
         <label class="title">Modbus config</label>
-        <div class="form-row hoverBox", id="modbus-ip">
+        <div class="form-row hoverBox" id="modbus-ip">
             <label>IP:</label>
-            <input class="form-row-input"  type="text" required maxlength="15"/>
+            <input class="form-row-input" type="text" required maxlength="15"/>
             <div class="tooltip">Enter the inverter's IP address. Example 192.168.150.5</div>
         </div>
-        <div class="form-row hoverBox", id="modbus-port">
+        <div class="form-row hoverBox" id="modbus-port">
             <label>Port:</label>
-            <input class="form-row-input"  type="number" required max="99999"/>
+            <input class="form-row-input" type="number" required max="99999"/>
             <div class="tooltip">Enter the inverter's port number. Example 1502</div>
         </div>
-        <div class="form-row hoverBox", id="modbus-timeout">
+        <div class="form-row hoverBox" id="modbus-timeout">
             <label>Timeout:</label>
-            <input class="form-row-input"  type="number" required max="1000"/>
+            <input class="form-row-input" type="number" required max="1000"/>
             <div class="tooltip">Connection timeout between each data acquisition in seconds.</div>
         </div>
-        <div class="form-row hoverBox", id="modbus-acq_time">
+        <div class="form-row hoverBox" id="modbus-acq_time">
             <label>Acquisition time:</label>
-            <input class="form-row-input"  type="number" required max="1000"/>
+            <input class="form-row-input" type="number" required max="1000"/>
             <div class="tooltip">Enter the modbus acquisition time in seconds.</div>
         </div>
     </div>
@@ -175,44 +280,55 @@
 
     <div class="config-setup" id="mqtt-config">
         <label class="title">MQTT config</label>
-        <div class="form-row hoverBox", id="mqtt-broker_ip">
+        <div class="form-row hoverBox" id="mqtt-broker_ip">
             <label>Broker IP:</label>
-            <input class="form-row-input"  type="text" required maxlength="15"/>
+            <input class="form-row-input" type="text" required maxlength="15"/>
             <div class="tooltip">Enter the broker's IP address. Example 192.168.150.5</div>
         </div>
-        <div class="form-row hoverBox", id="mqtt-port">
+        <div class="form-row hoverBox" id="mqtt-port">
             <label>Port:</label>
-            <input class="form-row-input"  type="number" required max="40000"/>
+            <input class="form-row-input" type="number" required max="40000"/>
             <div class="tooltip">Enter the broker's port.</div>
         </div>
-        <div class="form-row hoverBox", id="mqtt-username">
+        <div class="form-row hoverBox" id="mqtt-username">
             <label>Username:</label>
-            <input class="form-row-input"  type="text" required maxlength="20"/>
+            <input class="form-row-input" type="text" required maxlength="20"/>
             <div class="tooltip">Enter the brokers's username.</div>
         </div>
-        <div class="form-row hoverBox", id="mqtt-password">
+        <div class="form-row hoverBox" id="mqtt-password">
             <label>Password:</label>
-            <input class="form-row-input"  type="text" required maxlength="20">
+            <input class="form-row-input" type="text" required maxlength="20">
             <div class="tooltip">Enter the broker's password.</div>
         </div>
-        <div class="form-row hoverBox", id="mqtt-topic">
+        <div class="form-row hoverBox" id="mqtt-topic">
             <label>Topic:</label>
-            <input class="form-row-input"  type="text" required maxlength="15"/>
+            <input class="form-row-input" type="text" required maxlength="15"/>
             <div class="tooltip">Enter the MQTT topic. Leave this set to "Power"</div>
         </div>
     </div>
 
-    <button class="config-setup" onclick="sendConfig()">Update</button>
+    <button id="config-update" class="config-setup">Update</button>
 
-    <div class="config-setup"id="manual-control" >
+    <div class="config-setup hidden" id="manual-control"></div>
+  </section>
 
-    </div>
-
-  </div>
-
-  <script src="/static/script.js"></script>
-  
 </div>
+
+
+<!-- Confirmation dialog of the power menu -->
+<dialog id="power-dialog">
+  <form method="dialog">
+    <p id="power-dialog-title" class="title"></p>
+    <p id="power-dialog-text"></p>
+    <div class="dialog-buttons">
+      <button value="cancel" autofocus>Cancel</button>
+      <button id="power-dialog-confirm" value="confirm" class="danger"></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script type="module" src="/static/js/main.js"></script>
 </body>
 </html>
-

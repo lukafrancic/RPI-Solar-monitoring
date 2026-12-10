@@ -1,24 +1,29 @@
-from enum import Enum, auto
-from pydantic import BaseModel
+"""Shared data models and config file handling."""
 import json
-from pathlib import Path
-import os
 import logging
-import logging.config
+import os
+from enum import Enum, auto
+from pathlib import Path
 
+from pydantic import BaseModel
 
-CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+CONFIG_DIR = ROOT_DIR / "config"
+LOG_DIR = ROOT_DIR / "logs"
 
+log = logging.getLogger("solar.config")
 
 
 class SysConfig(BaseModel):
     mode: str = "Simulator" # RPI-setup
     alarm_pin: str = "J8:3"
+    alarm_duty: int = 100 # percent of each cycle the alarm pin is on while the alarm is active, 100 = constantly on
+    alarm_pulse_width: int = 1000 # length of one whole alarm cycle (on + off) in milliseconds, not used at 100 % duty
     relay_pins: str = "J8:11; J8:13" # list of pins GPIO pins to use, separated by ;
     cycle_time: int = 5
     invert_logic: bool = False
     connection_timeout: int = 300 # After N seconds the load value resets to 0 in DecisionMaker
-    relay_timeout : int = 300 # relays switch after N seconds after going bellow lower lim    
+    relay_timeout : int = 300 # relays switch after N seconds after going bellow lower lim
     alarm_on_time : int = 15 # alarm stays on for N seconds
     alarm_timeout : int = 60 # alarm starts again after N seconds
     alarm_delay : int = 40   # turn on the alarm is power is still too high N seconds after relay on time
@@ -30,13 +35,11 @@ class SysConfig(BaseModel):
     limit_5 : int = 5000 # alarm goes up when this limit is passed
 
 
-
 class ModbusConfig(BaseModel):
     ip: str = "192.168.1.45"
     port: int = 1502
     timeout: int = 5
     acq_time: int = 30
-
 
 
 class MqttConfig(BaseModel):
@@ -47,21 +50,26 @@ class MqttConfig(BaseModel):
     topic: str = "Power"
 
 
-
 class Config(BaseModel):
     sys: SysConfig
     modbus: ModbusConfig
     mqtt: MqttConfig
 
 
-
 class TransferData(BaseModel):
+    """
+    One power sample in watts.
+
+    grid: negative when taking from the grid, positive when returning to it.
+    online: False when the values are not a real measurement (failed read,
+        connection timeout). Old senders don't set it, so it defaults to True.
+    """
     grid: int = 0
     PV: int = 0
     load: int = 0
     status: str = "NA"
     time_block: str = "NA"
-
+    online: bool = True
 
 
 class State(Enum):
@@ -72,107 +80,57 @@ class State(Enum):
     ALARM_TIMEOUT = auto()
 
 
+_CONFIG_FILES = {
+    SysConfig: "sys_config.json",
+    MqttConfig: "mqtt_config.json",
+    ModbusConfig: "modbus_config.json",
+}
 
-def load_json(filename: str) -> dict:
+
+def _load_config(model):
     """
-    Load config stored as json object.
-
-    returns a dict.
+    Load a config file as the given model. If the file doesn't exist or fails
+    to load, an instance with default parameters is returned.
     """
+    filename = CONFIG_DIR / _CONFIG_FILES[model]
+    if filename.exists():
+        try:
+            with open(filename, "r", encoding="utf-8") as file:
+                return model(**json.load(file))
+        except Exception as error:
+            log.error("Failed to load %s (%s). Using default values.",
+                      filename.name, error)
 
-    with open(filename, "r") as file:
-        data = json.load(file)
-
-    return data
-
+    return model()
 
 
 def load_sys_config() -> SysConfig:
-    """
-    Load config stored as an UserConfig object.
-    If file doesn't exist or fails to load, it returns an UserConfig instance
-    with default parameters.
-    """
-    filename = CONFIG_DIR / "sys_config.json"
-    if os.path.exists(filename):
-        try:
-            config = load_json(filename)
-            return SysConfig(**config)
-        except Exception as error:
-            print(f"Failed to load json file:\n{error}\nUsing default values.")
-    
-    return SysConfig()
-
+    return _load_config(SysConfig)
 
 
 def load_mqtt_config() -> MqttConfig:
-    """
-    Load config stored as an MqttConfig object.
-    If file doesn't exist or fails to load, it returns an UserConfig instance
-    with default parameters.
-    """
-    filename = CONFIG_DIR / "mqtt_config.json"
-    if os.path.exists(filename):
-        try:
-            config = load_json(filename)
-            return MqttConfig(**config)
-        except Exception as error:
-            print(f"Failed to load json file:\n{error}\nUsing default values.")
-    
-    return MqttConfig()
-
+    return _load_config(MqttConfig)
 
 
 def load_modbus_config() -> ModbusConfig:
-    """
-    Load config stored as an MqttConfig object.
-    If file doesn't exist or fails to load, it returns an UserConfig instance
-    with default parameters.
-    """
-    filename = CONFIG_DIR / "modbus_config.json"
-    if os.path.exists(filename):
-        try:
-            config = load_json(filename)
-            return ModbusConfig(**config)
-        except Exception as error:
-            print(f"Failed to load json file:\n{error}\nUsing default values.")
-    
-    return ModbusConfig()
-
+    return _load_config(ModbusConfig)
 
 
 def update_config(data: MqttConfig | SysConfig | ModbusConfig) -> None:
     """
     Save the updated config file.
-    
-    :param data: Input data to save as json file.
-    :type data: MqqtConfig | UserConfig
+
+    The file is written to a temporary file first and then swapped in, so a
+    power cut in the middle of a save can't leave a half written config.
     """
-
-    if isinstance(data, SysConfig):
-        filename = CONFIG_DIR / "sys_config.json"
-    elif isinstance(data, MqttConfig):
-        filename = CONFIG_DIR / "mqtt_config.json"
-    elif isinstance(data, ModbusConfig):
-        filename = CONFIG_DIR / "modbus_config.json"
-    else:
+    name = _CONFIG_FILES.get(type(data))
+    if name is None:
         raise TypeError(f"Received unxpected type of {type(data)}!")
-    
-    data_json = data.model_dump_json(ensure_ascii=False, indent=4)
 
-    with open(filename, "w") as file:
-        file.write(data_json)
-
-
-
-def setup_logging(LOG_DIR):
-    # config_file = pathlib.Path("/config/logging_config.json")
-    # config_file = "/config/logging_config.json"
-    config_file = CONFIG_DIR / "logging_config.json"
-    with open(config_file) as file:
-        config = json.load(file)
-        
-    config['handlers']['file_err']['filename'] = str(LOG_DIR / 'error.log')
-    config['handlers']['file_data']['filename'] = str(LOG_DIR / 'data.log')
-
-    logging.config.dictConfig(config)
+    filename = CONFIG_DIR / name
+    tmp = filename.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as file:
+        file.write(data.model_dump_json(indent=4))
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(tmp, filename)

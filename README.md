@@ -21,6 +21,24 @@ And in the config the user can setup the RPI.
 
 <img src="web/static/src/RPI_Solar_config.png" style="width: 60%">
 
+The webpage has four screens, selected from the menu in the top left corner:
+
+- **Dashboard** - the current power flow. The strip below the diagram shows if the page is receiving data from the device (`Live`), when the last values arrived, the active mode, the device time and for how long the program has been running.
+- **History** - a plot of the measured power and the energy sums (kWh) for the last 1 hour up to 30 days.
+- **Logs** - the newest entries of the device log, with a filter for warnings and errors.
+- **Config** - the RPI setup.
+
+The power button in the top right corner opens a menu to reboot or shut down the device. For this to work the user that runs the service has to be allowed to call `sudo shutdown` without a password, which is the default for the first user on Raspberry Pi OS.
+
+## Logs and stored data
+
+Everything is stored in the `logs` folder:
+
+- `app.log` - the log shown on the Logs screen. Only events are written (mode started, state changes, connection lost/restored, errors), one short line each. The file is limited to 256 kB with three older copies kept (`app.log.1` ...). Set the environment variable `SOLAR_LOG_LEVEL=DEBUG` in the start script to also log every received value.
+- `energy.db` - the measured power values averaged per minute (SQLite, around 40 kB per day), used for the History screen. Values older than 400 days are removed. In Simulator mode the made-up values go into `energy_sim.db` instead.
+
+The files `data.log*` and `error.log*` of older versions are not used any more and can be deleted.
+
 ## Python Setup
 
 Download the directory and run the following commands in a terminal:
